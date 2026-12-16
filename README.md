@@ -1,0 +1,264 @@
+# HappyWan API
+
+**One take, up to 45 seconds. Up to 70 references.**
+HappyWan by REST API: text, frames, or images, videos and audio it follows, in; an MP4 with sound out. It also edits a clip of yours in words.
+
+[Get a key](https://loopling.ai/developers/keys) · [Model page](https://loopling.ai/developers/models/happywan) · [Every price](https://loopling.ai/developers/pricing) · [API docs](https://loopling.ai/developers/docs/create-video-generation)
+
+HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->, pay as you go, sound on or off at the same price.
+
+## Made with HappyWan
+
+<a href="https://loopling.ai/developers/models/happywan"><img src="assets/happywan-dragon.webp" width="640" alt="A dragon at war. Made with HappyWan. Footage: Alibaba"></a>
+
+**A dragon at war.** Made with HappyWan. Footage: Alibaba. It plays on the [HappyWan page](https://loopling.ai/developers/models/happywan). Alibaba published no prompt for it, so none is shown here. The still is Alibaba's and is not covered by this repository's MIT license.
+
+## Price per second
+
+<!-- prices:start table models=happywan -->
+| Model | `model` | 480p | 720p | 1080p | Length |
+| --- | --- | ---: | ---: | ---: | --- |
+| HappyWan | `happywan` | $0.0385 | $0.0770 | $0.1540 | 2–45 s |
+
+US dollars per second of video, pay as you go, audio included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 16, 2026.
+<!-- prices:end -->
+
+A 5-second clip: <!-- prices:start clip5 model=happywan -->$0.20 at 480p, $0.39 at 720p and $0.77 at 1080p<!-- prices:end -->.
+A reference video, or an edit's source clip, adds its seconds at the clip's own rate. An image or a sound adds nothing.
+
+<!-- prices:start volume model=happywan -->
+| Paid top-ups in the last 30 days | Below list | 480p | 720p | 1080p |
+| --- | ---: | ---: | ---: | ---: |
+| Pay as you go | 23% | $0.0385 | $0.0770 | $0.1540 |
+| From $1,000 | 26% | $0.0370 | $0.0740 | $0.1480 |
+| From $5,000 | 29% | $0.0355 | $0.0710 | $0.1420 |
+
+HappyWan, US dollars per second. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 16, 2026.
+<!-- prices:end -->
+
+## At a glance
+
+| | HappyWan |
+| --- | --- |
+| `model` | `happywan` |
+| Length | 2–45 s, whole seconds. No default: send `duration` |
+| Resolution | `480p`, `720p` or `1080p` |
+| Frame | 24 fps |
+| Aspect ratio | `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `adaptive` |
+| Starts from | Text, a first frame, a first and a last frame, or references |
+| References | Up to 70: 50 images, 10 videos, 10 audio. Each clip or sound 2–45 s, 45 s in all |
+| Edit | `task: "edit"` on a clip of yours, 2–45 s |
+| Prompt | Always required, up to 25,000 characters |
+| Sound | On, unless you send `generate_audio: false`. Same price either way |
+
+## What it does not take
+
+- **No extend.** `task: "extend"` answers `unsupported_task`. HappyWan edits a clip; it does not continue one.
+- **No frames and references together.** Send one or the other (`conflicting_references`).
+- **Nothing beside an edit's source.** An edit takes no frames and no references, and keeps the source's own frame (`adaptive` only).
+- **No 4K.** `1080p` at most.
+- **No `seed`, no `draft`.**
+- **No prompt-free clip.** A prompt is always required.
+
+## Quickstart
+
+You need a loopling account with one completed top-up, then a key from [API keys](https://loopling.ai/developers/keys). Set it as `LOOPLING_API_KEY`.
+
+### curl
+
+```bash
+# 1. Submit and keep the id (jq reads the JSON).
+R=$(curl -s https://loopling.ai/v1/video/generations \
+  -H "Authorization: Bearer $LOOPLING_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "prompt": "One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "duration": 10
+  }')
+ID=$(echo "$R" | jq -r '.id // empty')
+[ -n "$ID" ] || echo "$R"
+
+# 2. Poll every 5 seconds while it is queued or running.
+s=${ID:+queued}
+while [ "$s" = queued ] || [ "$s" = running ]; do
+  sleep 5
+  s=$(curl -s https://loopling.ai/v1/video/generations/$ID \
+    -H "Authorization: Bearer $LOOPLING_API_KEY" | jq -r .status)
+done
+
+# 3. Download the MP4.
+[ "$s" = succeeded ] && curl -fL https://loopling.ai/v1/video/generations/$ID/content \
+  -H "Authorization: Bearer $LOOPLING_API_KEY" \
+  -o market.mp4
+```
+
+### Python
+
+```python
+import os
+import time
+
+import requests
+
+API = "https://loopling.ai/v1/video/generations"
+HEADERS = {"Authorization": f"Bearer {os.environ['LOOPLING_API_KEY']}"}
+
+# 1. Submit. HappyWan has no default length: always send duration.
+res = requests.post(
+    API,
+    headers=HEADERS,
+    json={
+        "model": "happywan",
+        "prompt": "One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums",
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "duration": 10,
+    },
+)
+res.raise_for_status()
+generation_id = res.json()["id"]
+
+# 2. Poll
+while True:
+    gen = requests.get(f"{API}/{generation_id}", headers=HEADERS).json()
+    if gen["status"] == "succeeded":
+        break
+    if gen["status"] in ("failed", "cancelled"):
+        raise RuntimeError((gen.get("error") or {}).get("message", gen["status"]))
+    time.sleep(5)
+
+# 3. Download. The link is signed for 15 minutes.
+with open("market.mp4", "wb") as f:
+    f.write(requests.get(gen["video"]["url"]).content)
+```
+
+### Node
+
+Node 18 or later. No package to install.
+
+```javascript
+import fs from 'node:fs'
+
+const API = 'https://loopling.ai/v1/video/generations'
+const key = process.env.LOOPLING_API_KEY
+if (!key) throw new Error('Set LOOPLING_API_KEY first.')
+const headers = { Authorization: `Bearer ${key}` }
+
+// 1. Submit. HappyWan has no default length: always send duration.
+const res = await fetch(API, {
+  method: 'POST',
+  headers: { ...headers, 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    model: 'happywan',
+    prompt: 'One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums',
+    aspect_ratio: '16:9',
+    resolution: '1080p',
+    duration: 10,
+  }),
+})
+const generation = await res.json()
+if (!res.ok) throw new Error(generation.error?.message ?? `HTTP ${res.status}`)
+
+// 2. Poll
+let gen
+for (;;) {
+  gen = await (await fetch(`${API}/${generation.id}`, { headers })).json()
+  if (gen.status === 'succeeded') break
+  if (gen.status === 'failed' || gen.status === 'cancelled') throw new Error(gen.error?.message ?? gen.status)
+  await new Promise((r) => setTimeout(r, 5000))
+}
+
+// 3. Download. The link is signed for 15 minutes.
+const file = await fetch(gen.video.url)
+await fs.promises.writeFile('market.mp4', Buffer.from(await file.arrayBuffer()))
+```
+
+### References, in Python
+
+Images set who and what, a video sets the motion, audio sets the sound. Each is a public `http` or `https` URL.
+
+```python
+import os
+
+import requests
+
+res = requests.post(
+    "https://loopling.ai/v1/video/generations",
+    headers={"Authorization": f"Bearer {os.environ['LOOPLING_API_KEY']}"},
+    json={
+        "model": "happywan",
+        "prompt": "The two travellers in the images meet on the platform in the clip and speak the lines in the recording",
+        "reference_image_urls": ["https://example.com/traveller-1.png", "https://example.com/traveller-2.png"],
+        "reference_video_urls": ["https://example.com/platform.mp4"],
+        "reference_audio_urls": ["https://example.com/lines.mp3"],
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "duration": 20,
+    },
+)
+res.raise_for_status()
+print(res.json()["id"])  # poll it as in the quickstart
+```
+
+### Edit a clip, in Python
+
+Send your clip as `video_url` and say what changes. Leave `duration` and `aspect_ratio` out: the result runs as long as the source, in its frame.
+
+```python
+import os
+
+import requests
+
+res = requests.post(
+    "https://loopling.ai/v1/video/generations",
+    headers={"Authorization": f"Bearer {os.environ['LOOPLING_API_KEY']}"},
+    json={
+        "model": "happywan",
+        "task": "edit",
+        "video_url": "https://example.com/street.mp4",
+        "prompt": "Make it night after rain: wet asphalt, lit windows, the same camera move",
+        "resolution": "1080p",
+    },
+)
+res.raise_for_status()
+print(res.json()["id"])  # poll it as in the quickstart
+```
+
+An edit bills the source's seconds plus the result's, every one at the clip's rate: about twice the source.
+
+## Examples
+
+The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.py`](examples/quickstart.py), [`quickstart.mjs`](examples/quickstart.mjs), [`references_to_video.py`](examples/references_to_video.py) and [`edit_video.py`](examples/edit_video.py).
+
+## Questions
+
+**What does the HappyWan API cost per second?**
+Pay as you go, HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->. Sound on or off costs the same, and each clip is rounded up to the cent once.
+
+**How many references does HappyWan take?**
+Up to 70 in one request: 50 images, 10 videos and 10 audio files. Each reference clip or sound runs 2–45 s, 45 s in all.
+
+**How long can a HappyWan clip be?**
+2 to 45 seconds, in whole seconds, as one take. HappyWan has no default length, so always send `duration`.
+
+**Can HappyWan extend a clip?**
+No. It edits a clip of yours (`task: "edit"`) but does not continue one; Seedance 2.5 extends.
+
+## What you don't pay for
+
+- A failed generation. It reads `failed` with `ink_charged: 0`.
+- A deposit or a processing fee.
+- Credit that expires. Yours doesn't.
+
+Clips carry no watermark and are kept 7 days: download them.
+
+## More models on the same key
+
+Seedance 2.5, Seedance 2.0, MAGI-2 and Kling 4.5: [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) · [magi-2-api](https://github.com/loopling-ai/magi-2-api) · [kling-4.5-api](https://github.com/loopling-ai/kling-4.5-api). The finished film from one brief: [ai-film-generator-api](https://github.com/loopling-ai/ai-film-generator-api).
+
+---
+
+loopling is an independent API provider, not affiliated with the models' makers.
