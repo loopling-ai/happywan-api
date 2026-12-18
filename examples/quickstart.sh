@@ -19,10 +19,11 @@ s=${ID:+queued}
 while [ "$s" = queued ] || [ "$s" = running ]; do
   sleep 5
   s=$(curl -s https://loopling.ai/v1/video/generations/$ID \
-    -H "Authorization: Bearer $LOOPLING_API_KEY" | jq -r .status)
+    -H "Authorization: Bearer $LOOPLING_API_KEY" | jq -r '.status // .error.message')
 done
 
-# 3. Download the MP4.
+# 3. Download the MP4, or say how it ended.
 [ "$s" = succeeded ] && curl -fL https://loopling.ai/v1/video/generations/$ID/content \
   -H "Authorization: Bearer $LOOPLING_API_KEY" \
   -o market.mp4
+[ -z "$ID" ] || [ "$s" = succeeded ] || echo "Generation $ID ended: $s"

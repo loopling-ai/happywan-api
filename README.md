@@ -46,7 +46,7 @@ HappyWan, US dollars per second. Rates by what the account paid in top-ups in th
 | Frame | 24 fps |
 | Aspect ratio | `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `adaptive` |
 | Starts from | Text, a first frame, a first and a last frame, or references |
-| References | Up to 70: 50 images, 10 videos, 10 audio. Each clip or sound 2–45 s, 45 s in all |
+| References | Up to 70: 50 images, 10 videos, 10 audio. Each clip or sound 2–45 s; videos 45 s in all, audio 45 s in all |
 | Edit | `task: "edit"` on a clip of yours, 2–45 s |
 | Prompt | Always required, up to 25,000 characters |
 | Sound | On, unless you send `generate_audio: false`. Same price either way |
@@ -86,13 +86,14 @@ s=${ID:+queued}
 while [ "$s" = queued ] || [ "$s" = running ]; do
   sleep 5
   s=$(curl -s https://loopling.ai/v1/video/generations/$ID \
-    -H "Authorization: Bearer $LOOPLING_API_KEY" | jq -r .status)
+    -H "Authorization: Bearer $LOOPLING_API_KEY" | jq -r '.status // .error.message')
 done
 
-# 3. Download the MP4.
+# 3. Download the MP4, or say how it ended.
 [ "$s" = succeeded ] && curl -fL https://loopling.ai/v1/video/generations/$ID/content \
   -H "Authorization: Bearer $LOOPLING_API_KEY" \
   -o market.mp4
+[ -z "$ID" ] || [ "$s" = succeeded ] || echo "Generation $ID ended: $s"
 ```
 
 ### Python
@@ -123,7 +124,9 @@ generation_id = res.json()["id"]
 
 # 2. Poll
 while True:
-    gen = requests.get(f"{API}/{generation_id}", headers=HEADERS).json()
+    poll = requests.get(f"{API}/{generation_id}", headers=HEADERS)
+    poll.raise_for_status()
+    gen = poll.json()
     if gen["status"] == "succeeded":
         break
     if gen["status"] in ("failed", "cancelled"):
@@ -165,7 +168,9 @@ if (!res.ok) throw new Error(generation.error?.message ?? `HTTP ${res.status}`)
 // 2. Poll
 let gen
 for (;;) {
-  gen = await (await fetch(`${API}/${generation.id}`, { headers })).json()
+  const poll = await fetch(`${API}/${generation.id}`, { headers })
+  gen = await poll.json()
+  if (!poll.ok) throw new Error(gen.error?.message ?? `HTTP ${poll.status}`)
   if (gen.status === 'succeeded') break
   if (gen.status === 'failed' || gen.status === 'cancelled') throw new Error(gen.error?.message ?? gen.status)
   await new Promise((r) => setTimeout(r, 5000))
@@ -239,7 +244,7 @@ The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.
 Pay as you go, HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->. Sound on or off costs the same, and each clip is rounded up to the cent once.
 
 **How many references does HappyWan take?**
-Up to 70 in one request: 50 images, 10 videos and 10 audio files. Each reference clip or sound runs 2–45 s, 45 s in all.
+Up to 70 in one request: 50 images, 10 videos and 10 audio files. Each reference clip or sound runs 2–45 s; the videos together 45 s at most, and the audio together 45 s at most.
 
 **How long can a HappyWan clip be?**
 2 to 45 seconds, in whole seconds, as one take. HappyWan has no default length, so always send `duration`.

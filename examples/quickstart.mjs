@@ -24,7 +24,9 @@ if (!res.ok) throw new Error(generation.error?.message ?? `HTTP ${res.status}`)
 // 2. Poll
 let gen
 for (;;) {
-  gen = await (await fetch(`${API}/${generation.id}`, { headers })).json()
+  const poll = await fetch(`${API}/${generation.id}`, { headers })
+  gen = await poll.json()
+  if (!poll.ok) throw new Error(gen.error?.message ?? `HTTP ${poll.status}`)
   if (gen.status === 'succeeded') break
   if (gen.status === 'failed' || gen.status === 'cancelled') throw new Error(gen.error?.message ?? gen.status)
   await new Promise((r) => setTimeout(r, 5000))

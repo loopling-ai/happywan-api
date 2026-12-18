@@ -24,7 +24,9 @@ generation_id = res.json()["id"]
 
 # 2. Poll
 while True:
-    gen = requests.get(f"{API}/{generation_id}", headers=HEADERS).json()
+    poll = requests.get(f"{API}/{generation_id}", headers=HEADERS)
+    poll.raise_for_status()
+    gen = poll.json()
     if gen["status"] == "succeeded":
         break
     if gen["status"] in ("failed", "cancelled"):

@@ -1,7 +1,7 @@
 """HappyWan from images, a video and audio it follows. Needs LOOPLING_API_KEY and the requests package.
 
 Up to 50 images, 10 videos and 10 audio files, each a public http(s) URL.
-Each reference clip or sound runs 2-45 s, 45 s in all. A reference video's seconds bill at the clip's rate.
+Each reference clip or sound runs 2-45 s; videos 45 s in all, audio 45 s in all. A reference video's seconds bill at the clip's rate.
 """
 import os
 import time
@@ -29,7 +29,9 @@ res.raise_for_status()
 generation_id = res.json()["id"]
 
 while True:
-    gen = requests.get(f"{API}/{generation_id}", headers=HEADERS).json()
+    poll = requests.get(f"{API}/{generation_id}", headers=HEADERS)
+    poll.raise_for_status()
+    gen = poll.json()
     if gen["status"] == "succeeded":
         break
     if gen["status"] in ("failed", "cancelled"):
