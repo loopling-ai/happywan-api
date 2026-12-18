@@ -9,10 +9,17 @@ markers is never touched. A file is written only when a figure changed; the date
 block moves only then, so a second run with the same catalog changes nothing.
 
 Kinds:
-  table   models=all | id,id,...   Price per second by resolution, with each model's length.
-  volume  model=id                 Volume tiers for one model, by resolution.
-  line    model=id                 One sentence: the model's pay-as-you-go price per second.
-  clip5   model=id                 One sentence: what a 5-second clip costs, by resolution.
+  table     models=all | id,id,...   Price per second by resolution, with each model's length.
+  volume    model=id                 Volume tiers for one model, by resolution.
+  line      model=id [rate=with_video]   One sentence: the model's pay-as-you-go price per second
+                                     (with_video: of a clip made with a reference video).
+  clip5     model=id                 One sentence: what a 5-second clip costs, by resolution.
+  siblings  self=id | prefix-* | none [omit=node,film]
+                                     Every other model on the same key, with where its code lives.
+  limits    models=all | id,id,...   What each model takes: resolutions, seconds, frames, references, tasks, sound.
+
+A model the catalog adds appears in `table models=all`, `limits models=all` and every `siblings` block on the
+next run, with no edit here: it links its model page until REPO_OF names a repository for it.
 
 Standard library only. Exits non-zero, writing nothing, when the catalog cannot be read
 or lacks a model a block names.
@@ -22,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fnmatch
 import json
 import re
 import sys
@@ -123,10 +131,15 @@ def render_volume(model: dict, day: str) -> str:
     return "\n".join([head, rule, *rows, "", tail])
 
 
-def render_line(model: dict) -> str:
-    prices = model["pricing"]["usd_payg_per_second"]
+def render_line(model: dict, rate: str = "") -> str:
+    """The pay-as-you-go price in one sentence; `rate=with_video`, the price of a clip made with a reference video."""
+    if rate not in ("", "with_video"):
+        raise CatalogError(f"unknown rate {rate!r}")
+    prices = model["pricing"].get("usd_payg_per_second_with_video" if rate else "usd_payg_per_second") or {}
+    if not prices:
+        raise CatalogError(f"{model['id']}: no price {rate or 'per second'}")
     parts = [f"{usd(prices[r])} a second at {res_label(r)}" if i == 0 else f"{usd(prices[r])} at {res_label(r)}"
-             for i, r in enumerate(resolutions(model))]
+             for i, r in enumerate(r for r in RES_ORDER if r in prices)]
     return joined(parts)
 
 
@@ -135,6 +148,89 @@ def render_clip5(model: dict) -> str:
     if not clips:
         raise CatalogError(f"{model['id']}: no 5-second clip price")
     return joined([f"{usd(clips[r] / 100, 2)} at {res_label(r)}" for r in RES_ORDER if r in clips])
+
+
+ORG = "https://github.com/loopling-ai"
+MODEL_PAGE = "https://loopling.ai/developers/models"
+# Where a model's examples live. The catalog does not say, so it is kept here; the first pattern that matches wins.
+# A model with no entry links its model page, so a new one is listed the day the catalog lists it.
+REPO_OF = (
+    ("seedance-*", "seedance-2.5-api"),
+    ("kling-4.5", "kling-4.5-api"),
+    ("muse-video-2", "muse-video-2-api"),
+    ("happywan", "happywan-api"),
+    ("magi-2", "magi-2-api"),
+)
+NODE_REPO = "comfyui-loopling-video"
+FILM_REPO = "ai-film-generator-api"
+
+
+def code_link(model_id: str) -> str:
+    for pattern, repo in REPO_OF:
+        if fnmatch.fnmatchcase(model_id, pattern):
+            return f"[{repo}]({ORG}/{repo})"
+    return f"[Model page]({MODEL_PAGE}/{model_id})"
+
+
+def length_of(model: dict) -> str:
+    d = (model.get("constraints") or {}).get("duration_seconds") or {}
+    return f"{d['min']}–{d['max']} s" if "min" in d and "max" in d else "–"
+
+
+def render_siblings(models: list[dict], own: str, day: str, omit: str = "") -> str:
+    """Every model the key also reaches, but the repository's own (`own`: an id, a `prefix-*`, or `none`).
+
+    `omit=node`, `omit=film` or both drop the closing line that points at this repository itself."""
+    left_out = set(filter(None, omit.split(",")))
+    if left_out - {"node", "film"}:
+        raise CatalogError(f"unknown omit {omit!r}")
+    others = [m for m in models if own == "none" or not fnmatch.fnmatchcase(m["id"], own)]
+    if not others:
+        raise CatalogError(f"no model beside {own!r}")
+    rows = []
+    for m in others:
+        prices = m["pricing"]["usd_payg_per_second"]
+        lowest = resolutions(m)[0]
+        rows.append(f"| {m.get('label', m['id'])} | `{m['id']}` | {usd(prices[lowest])} at {res_label(lowest)} | {length_of(m)} | {code_link(m['id'])} |")
+    tail = []
+    if "node" not in left_out:
+        tail.append(f"All of them as ComfyUI nodes: [{NODE_REPO}]({ORG}/{NODE_REPO}).")
+    if "film" not in left_out:
+        tail.append(f"The finished film from one brief, on the same key: [Studio 1]({ORG}/{FILM_REPO}).")
+    tail.append(source_line(day))
+    return "\n".join([
+        "| Model | `model` | From, per second | Length | Code |",
+        "| --- | --- | ---: | --- | --- |",
+        *rows,
+        "",
+        " ".join(tail),
+    ])
+
+
+TASK_WORDS = {"generate": "new clip", "extend": "extend", "edit": "edit"}
+
+
+def render_limits(models: list[dict]) -> str:
+    """What each model takes, from the catalog's `constraints` and `tasks`. No price, so no date."""
+    rows = []
+    for m in models:
+        c = m.get("constraints") or {}
+        refs = c.get("references") or {}
+        kinds = [f"{refs[k]} {word}" for k, word in (("images", "images"), ("videos", "videos"), ("audio", "audio")) if refs.get(k)]
+        rows.append(
+            f"| {m.get('label', m['id'])} | `{m['id']}` | "
+            + ", ".join(res_label(r) for r in RES_ORDER if r in (c.get("resolutions") or [])) + " | "
+            + length_of(m) + " | "
+            + ("yes" if c.get("frames") else "–") + " | "
+            + (", ".join(kinds) if kinds else "–") + " | "
+            + ", ".join(TASK_WORDS.get(t, t) for t in (m.get("tasks") or [])) + " | "
+            + ("always" if c.get("sound_always") else "on or off") + " |"
+        )
+    return "\n".join([
+        "| Model | `model` | Resolutions | Length | Frames | References | Does | Sound |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        *rows,
+    ])
 
 
 def parse_params(spec: str) -> tuple[str, dict]:
@@ -156,9 +252,14 @@ def render_block(spec: str, catalog: dict, day: str) -> str:
     if kind == "volume":
         return render_volume(one(params["model"]), day)
     if kind == "line":
-        return render_line(one(params["model"]))
+        return render_line(one(params["model"]), params.get("rate", ""))
     if kind == "clip5":
         return render_clip5(one(params["model"]))
+    if kind == "siblings":
+        return render_siblings(list(catalog.values()), params["self"], day, params.get("omit", ""))
+    if kind == "limits":
+        ids = list(catalog) if params.get("models") == "all" else params["models"].split(",")
+        return render_limits([one(i) for i in ids])
     raise CatalogError(f"unknown block kind {kind!r}")
 
 

@@ -20,7 +20,7 @@ HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p
 | --- | --- | ---: | ---: | ---: | --- |
 | HappyWan | `happywan` | $0.0385 | $0.0770 | $0.1540 | 2–45 s |
 
-US dollars per second of video, pay as you go, audio included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 16, 2026.
+US dollars per second of video, pay as you go, audio included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 18, 2026.
 <!-- prices:end -->
 
 A 5-second clip: <!-- prices:start clip5 model=happywan -->$0.20 at 480p, $0.39 at 720p and $0.77 at 1080p<!-- prices:end -->.
@@ -33,7 +33,7 @@ A reference video, or an edit's source clip, adds its seconds at the clip's own 
 | From $1,000 | 26% | $0.0370 | $0.0740 | $0.1480 |
 | From $5,000 | 29% | $0.0355 | $0.0710 | $0.1420 |
 
-HappyWan, US dollars per second. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 16, 2026.
+HappyWan, US dollars per second. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 18, 2026.
 <!-- prices:end -->
 
 ## At a glance
@@ -57,7 +57,7 @@ HappyWan, US dollars per second. Rates by what the account paid in top-ups in th
 - **No frames and references together.** Send one or the other (`conflicting_references`).
 - **Nothing beside an edit's source.** An edit takes no frames and no references, and keeps the source's own frame (`adaptive` only).
 - **No 4K.** `1080p` at most.
-- **No `seed`, no `draft`.**
+- **No `draft`.**
 - **No prompt-free clip.** A prompt is always required.
 
 ## Quickstart
@@ -255,9 +255,22 @@ No. It edits a clip of yours (`task: "edit"`) but does not continue one; Seedanc
 
 Clips carry no watermark and are kept 7 days: download them.
 
-## More models on the same key
+## Same key, other models
 
-Seedance 2.5, Seedance 2.0, MAGI-2 and Kling 4.5: [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) · [magi-2-api](https://github.com/loopling-ai/magi-2-api) · [kling-4.5-api](https://github.com/loopling-ai/kling-4.5-api). Studio 1, the finished film from one brief: [ai-film-generator-api](https://github.com/loopling-ai/ai-film-generator-api).
+<!-- prices:start siblings self=happywan -->
+| Model | `model` | From, per second | Length | Code |
+| --- | --- | ---: | --- | --- |
+| Seedance 2.5 | `seedance-2.5` | $0.0791 at 480p | 4–30 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| Seedance 2.5 Flash | `seedance-2.5-flash` | $0.0517 at 480p | 4–30 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0433 at 480p | 4–15 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| Seedance 2.0 Mini | `seedance-2.0-mini` | $0.0270 at 480p | 4–15 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| MAGI-2 | `magi-2` | $0.0616 at 1080p | 4–30 s | [magi-2-api](https://github.com/loopling-ai/magi-2-api) |
+| Kling 4.5 | `kling-4.5` | $0.0377 at 480p | 3–45 s | [kling-4.5-api](https://github.com/loopling-ai/kling-4.5-api) |
+| Muse Video 2 | `muse-video-2` | $0.0616 at 720p | 4–30 s | [muse-video-2-api](https://github.com/loopling-ai/muse-video-2-api) |
+
+All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from one brief, on the same key: [Studio 1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 18, 2026.
+<!-- prices:end -->
 
 ---
 
