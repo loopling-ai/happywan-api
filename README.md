@@ -48,7 +48,7 @@ HappyWan, US dollars per second. Rates by what the account paid in top-ups in th
 | Starts from | Text, a first frame, a first and a last frame, or references |
 | References | Up to 70: 50 images, 10 videos, 10 audio. Each clip or sound 2–45 s; videos 45 s in all, audio 45 s in all |
 | Edit | `task: "edit"` on a clip of yours, 2–45 s |
-| Prompt | Always required, up to 25,000 characters |
+| Prompt | Always required, up to <!-- prices:start chars model=happywan -->25,000<!-- prices:end --> characters |
 | Sound | On, unless you send `generate_audio: false`. Same price either way |
 
 ## What it does not take
