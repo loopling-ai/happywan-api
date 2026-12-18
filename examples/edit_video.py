@@ -2,6 +2,7 @@
 
 The source is a public http(s) MP4 or MOV of 2-45 s. The result runs as long as the source, in its frame:
 leave duration and aspect_ratio out, and send no frames or references with an edit.
+The source here is a 4-second clip we host: put your own link in its place.
 """
 import os
 import time
@@ -17,9 +18,9 @@ res = requests.post(
     json={
         "model": "happywan",
         "task": "edit",
-        "video_url": "https://example.com/street.mp4",
-        "prompt": "Make it night after rain: wet asphalt, lit windows, the same camera move",
-        "resolution": "1080p",
+        "video_url": "https://raw.githubusercontent.com/loopling-ai/muse-video-2-api/main/assets/muse-video-2-balloon-sea-cliff.mp4",
+        "prompt": "Make it night: stars over the sea and the burner the only light, the same camera move",
+        "resolution": "480p",
     },
 )
 res.raise_for_status()
@@ -35,5 +36,5 @@ while True:
         raise RuntimeError((gen.get("error") or {}).get("message", gen["status"]))
     time.sleep(5)
 
-with open("street-night.mp4", "wb") as f:
+with open("balloon-night.mp4", "wb") as f:
     f.write(requests.get(gen["video"]["url"]).content)

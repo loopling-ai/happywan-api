@@ -76,7 +76,7 @@ R=$(curl -s https://loopling.ai/v1/video/generations \
     "prompt": "One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums",
     "aspect_ratio": "16:9",
     "resolution": "1080p",
-    "duration": 10
+    "duration": 5
   }')
 ID=$(echo "$R" | jq -r '.id // empty')
 [ -n "$ID" ] || echo "$R"
@@ -116,7 +116,7 @@ res = requests.post(
         "prompt": "One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums",
         "aspect_ratio": "16:9",
         "resolution": "1080p",
-        "duration": 10,
+        "duration": 5,
     },
 )
 res.raise_for_status()
@@ -159,7 +159,7 @@ const res = await fetch(API, {
     prompt: 'One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums',
     aspect_ratio: '16:9',
     resolution: '1080p',
-    duration: 10,
+    duration: 5,
   }),
 })
 const generation = await res.json()
@@ -195,18 +195,23 @@ res = requests.post(
     headers={"Authorization": f"Bearer {os.environ['LOOPLING_API_KEY']}"},
     json={
         "model": "happywan",
-        "prompt": "The two travellers in the images meet on the platform in the clip and speak the lines in the recording",
-        "reference_image_urls": ["https://example.com/traveller-1.png", "https://example.com/traveller-2.png"],
-        "reference_video_urls": ["https://example.com/platform.mp4"],
-        "reference_audio_urls": ["https://example.com/lines.mp3"],
+        "prompt": "The girl in the second image watches the hot-air balloon in the first drift past her cliff, with the camera move of the clip and the burner and gulls of the recording",
+        "reference_image_urls": [
+            "https://raw.githubusercontent.com/loopling-ai/comfyui-loopling-video/main/docs/references/balloon.webp",
+            "https://raw.githubusercontent.com/loopling-ai/comfyui-loopling-video/main/docs/references/sea-cliff.webp",
+        ],
+        "reference_video_urls": ["https://raw.githubusercontent.com/loopling-ai/muse-video-2-api/main/assets/muse-video-2-balloon-sea-cliff.mp4"],
+        "reference_audio_urls": ["https://raw.githubusercontent.com/loopling-ai/comfyui-loopling-video/main/docs/references/burner-and-gulls.mp3"],
         "aspect_ratio": "16:9",
-        "resolution": "1080p",
-        "duration": 20,
+        "resolution": "480p",
+        "duration": 5,
     },
 )
 res.raise_for_status()
 print(res.json()["id"])  # poll it as in the quickstart
 ```
+
+As pasted, 5 seconds at 480p beside a 4-second reference clip, whose seconds bill at the clip's rate: <!-- prices:start cost model=happywan resolution=480p seconds=9 -->$0.35<!-- prices:end -->. The two images, the clip and its sound are files we host; put your own links in their place.
 
 ### Edit a clip, in Python
 
@@ -223,16 +228,16 @@ res = requests.post(
     json={
         "model": "happywan",
         "task": "edit",
-        "video_url": "https://example.com/street.mp4",
-        "prompt": "Make it night after rain: wet asphalt, lit windows, the same camera move",
-        "resolution": "1080p",
+        "video_url": "https://raw.githubusercontent.com/loopling-ai/muse-video-2-api/main/assets/muse-video-2-balloon-sea-cliff.mp4",
+        "prompt": "Make it night: stars over the sea and the burner the only light, the same camera move",
+        "resolution": "480p",
     },
 )
 res.raise_for_status()
 print(res.json()["id"])  # poll it as in the quickstart
 ```
 
-An edit bills the source's seconds plus the result's, every one at the clip's rate: about twice the source.
+An edit bills the source's seconds plus the result's, every one at the clip's rate: about twice the source. As pasted, a 4-second source edited at 480p: <!-- prices:start cost model=happywan resolution=480p seconds=8 -->$0.31<!-- prices:end -->.
 
 ## Examples
 

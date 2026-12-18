@@ -16,7 +16,7 @@ res = requests.post(
         "prompt": "One take through a night market in the rain: the camera follows a cook from stall to stall as the crowd hums",
         "aspect_ratio": "16:9",
         "resolution": "1080p",
-        "duration": 10,
+        "duration": 5,
     },
 )
 res.raise_for_status()
