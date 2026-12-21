@@ -285,6 +285,8 @@ Clips carry no watermark and are kept 7 days: download them.
 All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from one brief, on the same key: [Studio 1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 21, 2026.
 <!-- prices:end -->
 
+Images on the same key: Google's Nano Banana 3, from a prompt or up to 14 images of yours, at 1K or 2K: [nano-banana-3-api](https://github.com/loopling-ai/nano-banana-3-api).
+
 ---
 
 loopling is an independent API provider, not affiliated with the models' makers.
