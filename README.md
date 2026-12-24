@@ -1,11 +1,11 @@
 # HappyWan API
 
+HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->, pay as you go, sound on or off at the same price. 23% below official pay as you go, 29% from $5,000 of top-ups in 30 days.
+
 **One take, up to 45 seconds. Up to 70 references.**
 HappyWan by REST API: text, frames, or images, videos and audio it follows, in; an MP4 with sound out. It also edits a clip of yours in words.
 
 [Get a key](https://loopling.ai/developers/keys) · [Model page](https://loopling.ai/developers/models/happywan) · [Every price](https://loopling.ai/developers/pricing) · [API docs](https://loopling.ai/developers/docs/create-video-generation)
-
-HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->, pay as you go, sound on or off at the same price.
 
 ## Made with HappyWan
 
@@ -133,7 +133,7 @@ while True:
         raise RuntimeError((gen.get("error") or {}).get("message", gen["status"]))
     time.sleep(5)
 
-# 3. Download. The link is signed for 15 minutes.
+# 3. Download. The link is valid for 7 days.
 with open("market.mp4", "wb") as f:
     f.write(requests.get(gen["video"]["url"]).content)
 ```
@@ -176,7 +176,7 @@ for (;;) {
   await new Promise((r) => setTimeout(r, 5000))
 }
 
-// 3. Download. The link is signed for 15 minutes.
+// 3. Download. The link is valid for 7 days.
 const file = await fetch(gen.video.url)
 await fs.promises.writeFile('market.mp4', Buffer.from(await file.arrayBuffer()))
 ```
@@ -263,7 +263,7 @@ No. It edits a clip of yours (`task: "edit"`) but does not continue one; Seedanc
 - A deposit or a processing fee.
 - Credit that expires. Yours doesn't.
 
-Clips carry no watermark and are kept 7 days: download them.
+Clips carry no watermark and are kept until you delete them.
 
 ## Same key, other models
 
