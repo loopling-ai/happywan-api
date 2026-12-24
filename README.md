@@ -13,7 +13,7 @@ HappyWan by REST API: text, frames, or images, videos and audio it follows, in; 
 
 **A dragon at war.** Made with HappyWan. Footage: Alibaba. It plays on the [HappyWan page](https://loopling.ai/developers/models/happywan). Alibaba published no prompt for it, so none is shown here. The still is Alibaba's and is not covered by this repository's MIT license.
 
-## Price per second
+## HappyWan API price per second
 
 <!-- prices:start table models=happywan -->
 | Model | `model` | 480p | 720p | 1080p | Length |
@@ -245,17 +245,53 @@ The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.
 
 ## Questions
 
-**What does the HappyWan API cost per second?**
+### What is HappyWan?
+
+HappyWan is Alibaba's video model. It turns text, a first frame, a first and a last frame, or up to 70 references into one take of 2–45 seconds at up to 1080p, with sound on or off, and edits a clip of yours in words. On the loopling API, its model id is `happywan`.
+
+### What does the HappyWan API cost per second?
+
 Pay as you go, HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->. Sound on or off costs the same, and each clip is rounded up to the cent once.
 
-**How many references does HappyWan take?**
+### What is the lowest HappyWan API price on loopling?
+
+<!-- prices:start below model=happywan tier=volume_20k -->29%<!-- prices:end --> below official, from $5,000 of top-ups in the last 30 days. From $1,000 it is <!-- prices:start below model=happywan tier=volume_5k -->26%<!-- prices:end -->, and pay as you go <!-- prices:start below model=happywan -->23%<!-- prices:end -->. Every size at every rate: [the price table](#happywan-api-price-per-second).
+
+### What does a 5-second, 10-second or 45-second HappyWan video cost?
+
+A 5-second clip costs <!-- prices:start clip model=happywan seconds=5 -->$0.20 at 480p, $0.39 at 720p and $0.77 at 1080p<!-- prices:end -->. A 10-second clip costs <!-- prices:start clip model=happywan seconds=10 -->$0.39 at 480p, $0.77 at 720p and $1.54 at 1080p<!-- prices:end -->. A 45-second clip costs <!-- prices:start clip model=happywan seconds=45 -->$1.74 at 480p, $3.47 at 720p and $6.93 at 1080p<!-- prices:end -->. Pay as you go.
+
+### What does $10 buy?
+
+About <!-- prices:start buys model=happywan usd=10 -->259 seconds at 480p, 129 at 720p or 64 at 1080p<!-- prices:end -->. $10 is the smallest top-up.
+
+### How do I get a HappyWan API key?
+
+Sign in at [loopling.ai](https://loopling.ai/developers/keys) with Google or an emailed link, make one top-up, and create a key. No waitlist and no contract. Then send `"model": "happywan"` to `POST /v1/video/generations`.
+
+### How many references does HappyWan take?
+
 Up to 70 in one request: 50 images, 10 videos and 10 audio files. Each reference clip or sound runs 2–45 s; the videos together 45 s at most, and the audio together 45 s at most.
 
-**How long can a HappyWan clip be?**
+### How long can a HappyWan clip be?
+
 2 to 45 seconds, in whole seconds, as one take. HappyWan has no default length, so always send `duration`.
 
-**Can HappyWan extend a clip?**
+### Can HappyWan start from an image, or end on one?
+
+Both. Send `first_frame_url`, and `last_frame_url` beside it to set the ending, with a prompt. A frame adds nothing to the price.
+
+### Can I turn the sound off?
+
+Yes: `"generate_audio": false`. The price is the same.
+
+### Can HappyWan extend a clip?
+
 No. It edits a clip of yours (`task: "edit"`) but does not continue one; Seedance 2.5 extends.
+
+### Can I call HappyWan from Python or ComfyUI?
+
+Yes. From Python, send `POST /v1/video/generations` with `"model": "happywan"` and poll the id it returns: the [Python quickstart](#python) above is the whole script, and the [Python guide](https://loopling.ai/developers/docs/python) has more. In ComfyUI, the loopling Video nodes ([comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video)) list `happywan` in their model dropdown and run on the same API key.
 
 ## What you don't pay for
 
@@ -277,12 +313,12 @@ Clips carry no watermark and are kept until you delete them.
 | Muse Video 2 | `muse-video-2` | $0.0616 at 720p | 4–30 s | [muse-video-2-api](https://github.com/loopling-ai/muse-video-2-api) |
 | Kling 4.5 | `kling-4.5` | $0.0377 at 480p | 3–45 s | [kling-4.5-api](https://github.com/loopling-ai/kling-4.5-api) |
 | Kling 4.0 | `kling-4.0` | $0.1208 at 720p | 4–30 s | [kling-4.0-api](https://github.com/loopling-ai/kling-4.0-api) |
-| Seedance 2.0 Mini | `seedance-2.0-mini` | $0.0270 at 480p | 4–15 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| Seedance 2.0 Mini | `seedance-2.0-mini` | $0.0270 at 480p | 4–15 s | [seedance-api](https://github.com/loopling-ai/seedance-api) |
 | MAGI-2 | `magi-2` | $0.0616 at 1080p | 4–30 s | [magi-2-api](https://github.com/loopling-ai/magi-2-api) |
 | Seedance 2.5 Flash | `seedance-2.5-flash` | $0.0517 at 480p | 4–30 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
 | Seedance 2.5 | `seedance-2.5` | $0.0791 at 480p | 4–30 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
-| Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
-| Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0433 at 480p | 4–15 s | [seedance-2.5-api](https://github.com/loopling-ai/seedance-2.5-api) |
+| Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-api](https://github.com/loopling-ai/seedance-api) |
+| Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0433 at 480p | 4–15 s | [seedance-api](https://github.com/loopling-ai/seedance-api) |
 
 All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from one brief, on the same key: [Studio 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 24, 2026.
 <!-- prices:end -->
