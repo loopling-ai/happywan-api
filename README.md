@@ -36,6 +36,8 @@ A reference video, or an edit's source clip, adds its seconds at the clip's own 
 HappyWan, US dollars per second. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 24, 2026.
 <!-- prices:end -->
 
+What a video costs, from 5 seconds to a minute, and the official price per second beside ours: [HappyWan API pricing](https://loopling.ai/developers/guides/happywan-api-pricing).
+
 ## At a glance
 
 | | HappyWan |
