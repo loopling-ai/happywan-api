@@ -1,6 +1,6 @@
 # HappyWan API
 
-HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->, pay as you go, sound on or off at the same price. 23% below official pay as you go, 29% from $5,000 of top-ups in 30 days.
+HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->, sound on or off at the same price: <!-- prices:start below model=happywan -->23%<!-- prices:end --> below the official price.
 
 **One take, up to 45 seconds. Up to 70 references.**
 HappyWan by REST API: text, frames, or images, videos and audio it follows, in; an MP4 with sound out. It also edits a clip of yours in words.
@@ -15,26 +15,18 @@ HappyWan by REST API: text, frames, or images, videos and audio it follows, in; 
 
 ## HappyWan API price per second
 
-<!-- prices:start table models=happywan -->
-| Model | `model` | 480p | 720p | 1080p | Length |
-| --- | --- | ---: | ---: | ---: | --- |
-| HappyWan | `happywan` | $0.0385 | $0.0770 | $0.1540 | 2–45 s |
+<!-- prices:start official models=happywan -->
+| Model | Resolution | Official price | loopling | Below official |
+| --- | --- | ---: | ---: | ---: |
+| HappyWan | 480p | $0.0500 | $0.0385 | 23% |
+| HappyWan | 720p | $0.1000 | $0.0770 | 23% |
+| HappyWan | 1080p | $0.2000 | $0.1540 | 23% |
 
-US dollars per second of video, pay as you go, audio included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
+US dollars per second of video, audio included. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026; the official prices from the makers' own pages, read December 27, 2026.
 <!-- prices:end -->
 
 A 5-second clip: <!-- prices:start clip5 model=happywan -->$0.20 at 480p, $0.39 at 720p and $0.77 at 1080p<!-- prices:end -->.
 A reference video, or an edit's source clip, adds its seconds at the clip's own rate. An image or a sound adds nothing.
-
-<!-- prices:start volume model=happywan -->
-| Paid top-ups in the last 30 days | Below list | 480p | 720p | 1080p |
-| --- | ---: | ---: | ---: | ---: |
-| Pay as you go | 23% | $0.0385 | $0.0770 | $0.1540 |
-| From $1,000 | 26% | $0.0370 | $0.0740 | $0.1480 |
-| From $5,000 | 29% | $0.0355 | $0.0710 | $0.1420 |
-
-HappyWan, US dollars per second. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
-<!-- prices:end -->
 
 What a video costs, from 5 seconds to a minute, and the official price per second beside ours: [HappyWan API pricing](https://loopling.ai/developers/guides/happywan-api-pricing).
 
@@ -253,15 +245,15 @@ HappyWan is Alibaba's video model. It turns text, a first frame, a first and a l
 
 ### What does the HappyWan API cost per second?
 
-Pay as you go, HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->. Sound on or off costs the same, and each clip is rounded up to the cent once.
+HappyWan costs <!-- prices:start line model=happywan -->$0.0385 a second at 480p, $0.0770 at 720p and $0.1540 at 1080p<!-- prices:end -->. Sound on or off costs the same, and each clip is rounded up to the cent once.
 
-### What is the lowest HappyWan API price on loopling?
+### How much below the official price is HappyWan on loopling?
 
-It is <!-- prices:start below model=happywan tier=volume_20k -->29%<!-- prices:end --> below official, from $5,000 of top-ups in the last 30 days. From $1,000 it is <!-- prices:start below model=happywan tier=volume_5k -->26%<!-- prices:end -->, and pay as you go <!-- prices:start below model=happywan -->23%<!-- prices:end -->. Every size at every rate: [the price table](#happywan-api-price-per-second).
+<!-- prices:start below model=happywan -->23%<!-- prices:end -->, at every size: [both prices side by side](#happywan-api-price-per-second).
 
 ### What does a 5-second, 10-second or 45-second HappyWan video cost?
 
-A 5-second clip costs <!-- prices:start clip model=happywan seconds=5 -->$0.20 at 480p, $0.39 at 720p and $0.77 at 1080p<!-- prices:end -->. A 10-second clip costs <!-- prices:start clip model=happywan seconds=10 -->$0.39 at 480p, $0.77 at 720p and $1.54 at 1080p<!-- prices:end -->. A 45-second clip costs <!-- prices:start clip model=happywan seconds=45 -->$1.74 at 480p, $3.47 at 720p and $6.93 at 1080p<!-- prices:end -->. Pay as you go.
+A 5-second clip costs <!-- prices:start clip model=happywan seconds=5 -->$0.20 at 480p, $0.39 at 720p and $0.77 at 1080p<!-- prices:end -->. A 10-second clip costs <!-- prices:start clip model=happywan seconds=10 -->$0.39 at 480p, $0.77 at 720p and $1.54 at 1080p<!-- prices:end -->. A 45-second clip costs <!-- prices:start clip model=happywan seconds=45 -->$1.74 at 480p, $3.47 at 720p and $6.93 at 1080p<!-- prices:end -->.
 
 ### What does $10 buy?
 
@@ -343,7 +335,7 @@ Clips carry no watermark and are kept until you delete them.
 | Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 | Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0375 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 
-All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from one brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
+All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from your script or a brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
 <!-- prices:end -->
 
 Images on the same key: Google's Nano Banana 3, from a prompt or up to 14 images of yours, at 1K or 2K: [nano-banana-3-api](https://github.com/loopling-ai/nano-banana-3-api).
